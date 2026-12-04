@@ -602,11 +602,13 @@ class PresenceState {
     required this.status,
     required this.acceptTalkNow,
     required this.window,
+    this.history = const [],
   });
 
   final PresenceStatus status;
   final bool acceptTalkNow;
   final TalkWindow window;
+  final List<OnlineHistoryDay> history;
 
   bool get isOnline => status == PresenceStatus.online;
   bool get isLive => status != PresenceStatus.offline;
@@ -615,10 +617,12 @@ class PresenceState {
     PresenceStatus? status,
     bool? acceptTalkNow,
     TalkWindow? window,
+    List<OnlineHistoryDay>? history,
   }) => PresenceState(
     status: status ?? this.status,
     acceptTalkNow: acceptTalkNow ?? this.acceptTalkNow,
     window: window ?? this.window,
+    history: history ?? this.history,
   );
 }
 
@@ -650,8 +654,9 @@ class PresenceController extends Notifier<PresenceState> {
       status: s.status,
       acceptTalkNow: s.acceptTalkNow,
       window: s.window,
+      history: s.history,
     );
-    if (s.status != PresenceStatus.offline) {
+    if (s.status == PresenceStatus.online) {
       _startTicker();
     } else {
       _ticker?.cancel();
@@ -675,9 +680,7 @@ class PresenceController extends Notifier<PresenceState> {
 
   Future<void> resume() => goOnline();
 
-  /// Going offline (or pausing) is refused by the server while the 2-hour
-  /// online window is running — the error message says until when; the
-  /// screen then stays as the server has it.
+  /// End availability and preserve the online time already used.
   Future<void> goOffline() async {
     try {
       _apply(await _repo.setPresence(status: PresenceStatus.offline));
@@ -702,20 +705,16 @@ class PresenceController extends Notifier<PresenceState> {
   /// out the server takes them offline; this just picks that up.
   void _startTicker() {
     _ticker?.cancel();
+    final DateTime observedAt = DateTime.now();
+    final Duration initialUsed = state.window.used;
     _ticker = Timer.periodic(const Duration(seconds: 1), (Timer t) {
-      if (state.status == PresenceStatus.offline) return;
-      final DateTime? endsAt = state.window.endsAt;
-      final Duration left = endsAt != null
-          ? endsAt.difference(DateTime.now())
-          : state.window.remaining - const Duration(seconds: 1);
-      if (left <= Duration.zero) {
-        state = state.copyWith(window: state.window.withRemaining(Duration.zero));
-        t.cancel();
-        // Give the server's minute sweep a moment, then read its state.
-        Future<void>.delayed(const Duration(seconds: 65), refresh);
-        return;
-      }
-      state = state.copyWith(window: state.window.withRemaining(left));
+      if (state.status != PresenceStatus.online) return;
+      state = state.copyWith(
+        window: state.window.withUsed(
+          initialUsed + DateTime.now().difference(observedAt),
+        ),
+      );
+      if (t.tick % 60 == 0) unawaited(refresh());
     });
   }
 }

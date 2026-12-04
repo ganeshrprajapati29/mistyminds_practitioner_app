@@ -16,6 +16,7 @@ import '../../../../core/widgets/misty_toggle.dart';
 import '../../../../navigation/app_routes.dart';
 import '../../../../state/providers.dart';
 import '../widgets/remaining_time_card.dart';
+import 'online_waiting_screen.dart' show OnlineHistory;
 
 /// "Ready when you are." — the third reference screen.
 class GoOnlineScreen extends ConsumerStatefulWidget {
@@ -105,6 +106,8 @@ class _GoOnlineScreenState extends ConsumerState<GoOnlineScreen> {
                 ),
                 const SizedBox(height: AppSizes.md + 2),
                 RemainingTimeCard(window: presence.window),
+                const SizedBox(height: AppSizes.md),
+                OnlineHistory(days: presence.history),
                 const SizedBox(height: AppSizes.md + 2),
                 MistyCard(
                   radius: AppSizes.radiusCard,

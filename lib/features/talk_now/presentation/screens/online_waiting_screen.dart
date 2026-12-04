@@ -16,6 +16,7 @@ import '../../../../core/widgets/misty_cards.dart';
 import '../../../../core/widgets/misty_status_chip.dart';
 import '../../../../core/widgets/misty_toggle.dart';
 import '../../../../data/models/enums.dart';
+import '../../../../data/models/availability.dart';
 import '../../../../data/models/talk_request.dart';
 import '../../../../navigation/app_routes.dart';
 import '../../../../state/providers.dart';
@@ -218,6 +219,8 @@ class _OnlineWaitingScreenState extends ConsumerState<OnlineWaitingScreen>
                 const SizedBox(height: AppSizes.lg),
                 RemainingTimeCard(window: presence.window, showProgress: true),
                 const SizedBox(height: AppSizes.md),
+                OnlineHistory(days: presence.history),
+                const SizedBox(height: AppSizes.md),
                 Center(
                   child: AnimatedBuilder(
                     animation: _breath,
@@ -306,6 +309,62 @@ class _OnlineWaitingScreenState extends ConsumerState<OnlineWaitingScreen>
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class OnlineHistory extends StatelessWidget {
+  const OnlineHistory({super.key, required this.days});
+  final List<OnlineHistoryDay> days;
+
+  @override
+  Widget build(BuildContext context) {
+    if (days.isEmpty) return const SizedBox.shrink();
+    final maxSeconds = days.fold<int>(
+      7200,
+      (max, day) => day.seconds > max ? day.seconds : max,
+    );
+    return MistyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Online history · last 7 days (IST)',
+            style: AppTypography.body(15, weight: FontWeight.w600),
+          ),
+          const SizedBox(height: AppSizes.md),
+          for (final day in days)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 54,
+                    child: Text(
+                      '${day.date.day}/${day.date.month}',
+                      style: AppTypography.body(12),
+                    ),
+                  ),
+                  Expanded(
+                    child: LinearProgressIndicator(
+                      value: (day.seconds / maxSeconds).clamp(0.0, 1.0),
+                      minHeight: 6,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 54,
+                    child: Text(
+                      '${day.seconds ~/ 3600}h ${(day.seconds % 3600) ~/ 60}m',
+                      textAlign: TextAlign.right,
+                      style: AppTypography.body(12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

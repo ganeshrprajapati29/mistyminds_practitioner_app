@@ -39,11 +39,12 @@ class _GuideVideoPlayerState extends ConsumerState<GuideVideoPlayer>
   bool _failed = false;
   bool _finished = false;
   bool _saving = false;
+  bool _saved = false;
 
   bool get _afterLogin => widget.onClose == null;
 
   /// Compulsory and not yet watched through: no skip, no seeking ahead.
-  bool get _locked => _afterLogin && widget.video.mandatory && !_finished;
+  bool get _locked => widget.video.mandatory && !widget.video.watched && !_finished;
 
   @override
   void initState() {
@@ -53,17 +54,20 @@ class _GuideVideoPlayerState extends ConsumerState<GuideVideoPlayer>
   }
 
   void _load() {
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.video.url))
-      ..addListener(_onTick);
-    _controller
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(widget.video.url),
+    )..addListener(_onTick);
+    _controller = controller;
+    controller
         .initialize()
         .then((_) {
-          if (!mounted) return;
+          if (!mounted || !identical(controller, _controller)) return;
           setState(() {});
-          _controller.play();
+          controller.play();
         })
         .catchError((Object _) {
-          if (mounted) setState(() => _failed = true);
+          if (mounted && identical(controller, _controller))
+            setState(() => _failed = true);
         });
   }
 
@@ -94,17 +98,17 @@ class _GuideVideoPlayerState extends ConsumerState<GuideVideoPlayer>
   /// screen away (see `pendingLoginVideoProvider`), so a failure is shown and
   /// can be retried with Continue; elsewhere it is saved quietly.
   Future<void> _saveWatched({required bool completed}) async {
-    if (_saving || (widget.video.watched && !_afterLogin)) return;
+    if (_saving || _saved || (widget.video.watched && !_afterLogin)) return;
     setState(() => _saving = true);
     Future<void> save() => ref
         .read(guideVideosProvider.notifier)
         .markWatched(widget.video.id, completed: completed);
-    if (_afterLogin) {
-      await AppFeedback.guard(context, save);
-    } else {
-      await save().catchError((Object _) {});
-    }
-    if (mounted) setState(() => _saving = false);
+    final bool saved = await AppFeedback.guard(context, save);
+    if (mounted)
+      setState(() {
+        _saving = false;
+        _saved = saved;
+      });
   }
 
   void _togglePlay() {
@@ -247,7 +251,9 @@ class _GuideVideoPlayerState extends ConsumerState<GuideVideoPlayer>
                         ],
                       ),
                     ],
-                    if (_afterLogin && _finished) ...<Widget>[
+                    if (_finished &&
+                        (_afterLogin ||
+                            (!_saved && !widget.video.watched))) ...<Widget>[
                       const SizedBox(height: AppSizes.lg),
                       MistyPrimaryButton(
                         label: 'Continue',

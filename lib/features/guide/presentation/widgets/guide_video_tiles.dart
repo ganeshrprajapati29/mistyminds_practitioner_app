@@ -46,8 +46,19 @@ class HomeGuideVideos extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    return const PlacementGuideVideos(placement: VideoPlacement.home);
+  }
+}
+
+class PlacementGuideVideos extends ConsumerWidget {
+  const PlacementGuideVideos({super.key, required this.placement});
+
+  final VideoPlacement placement;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final List<GuideVideo> videos = ref.watch(
-      videosForPlacementProvider(VideoPlacement.home),
+      videosForPlacementProvider(placement),
     );
     return Column(
       children: <Widget>[

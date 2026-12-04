@@ -13,6 +13,8 @@ import '../../../../core/widgets/misty_cards.dart';
 import '../../../../core/widgets/misty_empty_state.dart';
 import '../../../../core/widgets/misty_svg_icon.dart';
 import '../../../../data/models/enums.dart';
+import '../../../../data/models/guide_video.dart';
+import '../../../guide/presentation/widgets/guide_video_tiles.dart';
 import '../../../../data/models/psychologist.dart';
 import '../../../../data/models/transaction.dart';
 import '../../../../navigation/app_routes.dart';
@@ -22,7 +24,11 @@ import '../widgets/transaction_tile.dart';
 class EarningsScreen extends ConsumerWidget {
   const EarningsScreen({super.key});
 
-  Future<void> _payout(BuildContext context, WidgetRef ref, double amount) async {
+  Future<void> _payout(
+    BuildContext context,
+    WidgetRef ref,
+    double amount,
+  ) async {
     if (amount <= 0) {
       AppFeedback.toast(context, 'There’s nothing waiting to be paid out yet.');
       return;
@@ -85,6 +91,12 @@ class EarningsScreen extends ConsumerWidget {
                   subtitle: 'Your practice at a glance',
                   trailing: MistySvgIcon(AppAssets.iconWallet, size: 52),
                 ),
+                const Padding(
+                  padding: AppSizes.pageInsets,
+                  child: PlacementGuideVideos(
+                    placement: VideoPlacement.earnings,
+                  ),
+                ),
                 Padding(
                   padding: AppSizes.pageInsets,
                   child: Column(
@@ -125,8 +137,12 @@ class EarningsScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 FilledButton(
-                                    onPressed: s.payoutDue && s.pendingPayout > 0
-                                      ? () => _payout(context, ref, s.pendingPayout)
+                                  onPressed: s.payoutDue && s.pendingPayout > 0
+                                      ? () => _payout(
+                                          context,
+                                          ref,
+                                          s.pendingPayout,
+                                        )
                                       : null,
                                   style: FilledButton.styleFrom(
                                     backgroundColor: Colors.white,
@@ -184,10 +200,7 @@ class EarningsScreen extends ConsumerWidget {
                       if (s.thisMonthBreakdown != null) ...<Widget>[
                         const SizedBox(height: AppSizes.xl),
                         const MistySectionHeader(title: 'Earnings Split'),
-                        _SplitCard(
-                          summary: s,
-                          split: s.thisMonthBreakdown!,
-                        ),
+                        _SplitCard(summary: s, split: s.thisMonthBreakdown!),
                       ],
                       const SizedBox(height: AppSizes.xl),
                       MistySectionHeader(
@@ -311,7 +324,12 @@ class _SplitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget line(String label, double amount, {bool minus = false, bool strong = false}) {
+    Widget line(
+      String label,
+      double amount, {
+      bool minus = false,
+      bool strong = false,
+    }) {
       final TextStyle style = strong
           ? AppTypography.body(15, weight: FontWeight.w700)
           : AppTypography.body(13.5, color: AppColors.textSecondary);
@@ -323,7 +341,11 @@ class _SplitCard extends StatelessWidget {
             Text(
               '${minus ? '− ' : ''}${Fmt.money(amount)}',
               style: strong
-                  ? AppTypography.body(15, weight: FontWeight.w700, color: AppColors.mintInk)
+                  ? AppTypography.body(
+                      15,
+                      weight: FontWeight.w700,
+                      color: AppColors.mintInk,
+                    )
                   : style,
             ),
           ],
@@ -337,14 +359,33 @@ class _SplitCard extends StatelessWidget {
         children: <Widget>[
           Text(
             '${split.sessions} sessions · ${split.minutes} minutes',
-            style: AppTypography.body(13, weight: FontWeight.w600, color: AppColors.primary),
+            style: AppTypography.body(
+              13,
+              weight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
           ),
           const SizedBox(height: AppSizes.sm),
           line('Session earnings', split.grossAmount),
-          line('Misty Minds (${_pct(summary.platformSharePercent)})', split.platformShare, minus: true),
-          line('Your share (${_pct(summary.doctorSharePercent)})', split.doctorGross),
-          line('GST (${_pct(summary.gstPercent)})', split.gstAmount, minus: true),
-          line('TDS (${_pct(summary.tdsPercent)})', split.tdsAmount, minus: true),
+          line(
+            'Misty Minds (${_pct(summary.platformSharePercent)})',
+            split.platformShare,
+            minus: true,
+          ),
+          line(
+            'Your share (${_pct(summary.doctorSharePercent)})',
+            split.doctorGross,
+          ),
+          line(
+            'GST (${_pct(summary.gstPercent)})',
+            split.gstAmount,
+            minus: true,
+          ),
+          line(
+            'TDS (${_pct(summary.tdsPercent)})',
+            split.tdsAmount,
+            minus: true,
+          ),
           const Divider(),
           line('Net earnings', split.netAmount, strong: true),
         ],

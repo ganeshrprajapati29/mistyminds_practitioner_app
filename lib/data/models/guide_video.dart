@@ -7,6 +7,9 @@ enum VideoPlacement {
   /// Full screen, straight after signing in.
   afterLogin('after_login'),
   home('home'),
+  calendar('calendar'),
+  clients('clients'),
+  earnings('earnings'),
   profile('profile'),
   help('help');
 
@@ -53,6 +56,6 @@ class GuideVideo {
   /// After login: must be watched to the end — no skip, no seeking ahead.
   final bool mandatory;
 
-  /// Whether this practitioner has already seen the current version.
+  /// Whether this practitioner has already seen or dismissed this video.
   final bool watched;
 }

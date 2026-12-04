@@ -71,6 +71,7 @@ class TalkWindow {
     this.totalMinutes,
     this.endsAt,
     this.committed = false,
+    this.used = Duration.zero,
   });
 
   /// `window` of `GET /practitioner/presence`. Going online commits to a
@@ -93,6 +94,11 @@ class TalkWindow {
           : null,
       endsAt: seconds != null ? DateTime.now().add(remaining) : null,
       committed: j['committed'] == true,
+      used: Duration(
+        seconds: j['usedSeconds'] is num
+            ? (j['usedSeconds'] as num).toInt()
+            : 0,
+      ),
     );
   }
 
@@ -104,6 +110,7 @@ class TalkWindow {
 
   /// True once they've gone online — the window is running and fixed.
   final bool committed;
+  final Duration used;
 
   Duration get total => totalMinutes != null
       ? Duration(minutes: totalMinutes!)
@@ -131,6 +138,17 @@ class TalkWindow {
     totalMinutes: totalMinutes,
     endsAt: endsAt,
     committed: committed,
+    used: used,
+  );
+
+  TalkWindow withUsed(Duration value) => TalkWindow(
+    start: start,
+    end: end,
+    remaining: remaining,
+    totalMinutes: totalMinutes,
+    endsAt: endsAt,
+    committed: committed,
+    used: value,
   );
 }
 
@@ -140,6 +158,7 @@ class PresenceSnapshot {
     required this.status,
     required this.acceptTalkNow,
     required this.window,
+    this.history = const [],
   });
 
   /// `GET|PUT /practitioner/presence`
@@ -151,9 +170,23 @@ class PresenceSnapshot {
     ),
     acceptTalkNow: j['acceptTalkNow'] as bool? ?? true,
     window: TalkWindow.fromJson(jsonMap(j['window'])),
+    history: (j['history'] as List<dynamic>? ?? const []).map((dynamic item) {
+      final row = jsonMap(item);
+      return OnlineHistoryDay(
+        date: DateTime.parse(row['date'] as String),
+        seconds: asInt(row['seconds']),
+      );
+    }).toList(),
   );
 
   final PresenceStatus status;
   final bool acceptTalkNow;
   final TalkWindow window;
+  final List<OnlineHistoryDay> history;
+}
+
+class OnlineHistoryDay {
+  const OnlineHistoryDay({required this.date, required this.seconds});
+  final DateTime date;
+  final int seconds;
 }

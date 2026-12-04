@@ -14,6 +14,8 @@ import '../../../../core/widgets/misty_empty_state.dart';
 import '../../../../core/widgets/misty_profile_avatar.dart';
 import '../../../../core/widgets/misty_svg_icon.dart';
 import '../../../../data/models/client.dart';
+import '../../../../data/models/guide_video.dart';
+import '../../../guide/presentation/widgets/guide_video_tiles.dart';
 import '../../../../navigation/app_routes.dart';
 import '../../../../state/providers.dart';
 
@@ -56,6 +58,10 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
             title: 'Clients',
             subtitle: '${all.length} people you’ve supported',
             trailing: const MistySvgIcon(AppAssets.iconClients, size: 52),
+          ),
+          const Padding(
+            padding: AppSizes.pageInsets,
+            child: PlacementGuideVideos(placement: VideoPlacement.clients),
           ),
           Padding(
             padding: AppSizes.pageInsets,

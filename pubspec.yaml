@@ -2,7 +2,7 @@ name: mistyminds_practitioner
 description: "Misty Minds Partner - the psychologist / therapist app (UI prototype on mock data)."
 publish_to: 'none'
 
-version: 1.0.3+5
+version: 1.0.5+7
 
 environment:
   sdk: ^3.11.5

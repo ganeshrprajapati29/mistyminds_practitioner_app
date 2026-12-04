@@ -16,6 +16,8 @@ import '../../../../core/widgets/misty_buttons.dart';
 import '../../../../core/widgets/misty_cards.dart';
 import '../../../../core/widgets/misty_segmented_control.dart';
 import '../../../../data/models/availability.dart';
+import '../../../../data/models/guide_video.dart';
+import '../../../guide/presentation/widgets/guide_video_tiles.dart';
 import '../../../../navigation/app_routes.dart';
 import '../../../../state/providers.dart';
 import '../widgets/month_calendar.dart';
@@ -123,6 +125,7 @@ class _SetAvailabilityScreenState extends ConsumerState<SetAvailabilityScreen> {
             for (final String line in <String>[
               'Pick a date, then add one or more time slots.',
               'Each day you open needs at least 2 hours in total.',
+              'Tap Save Availability to publish your changes to clients.',
               'Clients can book sessions inside your slots.',
               'During a slot you can also go online for Talk Now requests.',
             ])
@@ -198,6 +201,7 @@ class _SetAvailabilityScreenState extends ConsumerState<SetAvailabilityScreen> {
                 AppSizes.lg,
               ),
               children: <Widget>[
+                const PlacementGuideVideos(placement: VideoPlacement.calendar),
                 Text(
                   AppStrings.setYourAvailability,
                   style: AppTypography.displayMedium,
